@@ -1,0 +1,2690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fractional Land Ownership Platform</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/web3/1.10.0/web3.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .wallet-section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .status {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-weight: 500;
+        }
+
+        .status.connected {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.disconnected {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .section h2 {
+            color: #5a67d8;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            border-bottom: 2px solid #edf2f7;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #4a5568;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #5a67d8;
+            box-shadow: 0 0 0 3px rgba(90, 103, 216, 0.1);
+        }
+		/* 🧭 Small compass arrows for grid */
+#gridCompass {
+  position: relative;
+  display: inline-block;
+  text-align: center;
+  margin: 20px auto;
+}
+
+.compass-arrow {
+  position: absolute;
+  font-size: 13px;
+  color: #2b6cb0;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.8);
+  padding: 2px 5px;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.compass-arrow.north {
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.compass-arrow.south {
+  bottom: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.compass-arrow.east {
+  right: -25px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.compass-arrow.west {
+  left: -25px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+        button {
+            background: linear-gradient(135deg, #5a67d8, #667eea);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(90, 103, 216, 0.3);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #718096, #a0aec0);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #38a169, #48bb78);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e53e3e, #fc8181);
+        }
+
+        .info-badge {
+            display: inline-block;
+            background: #edf2f7;
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin: 10px 0;
+            font-size: 14px;
+            color: #4a5568;
+        }
+
+        .info-badge strong {
+            color: #2d3748;
+        }
+
+        .grid-visualizer {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f7fafc;
+            border-radius: 8px;
+        }
+
+        .grid-container {
+            display: grid;
+            gap: 2px;
+            margin-top: 10px;
+            background: #cbd5e0;
+            padding: 2px;
+            border-radius: 4px;
+        }
+
+        .grid-cell {
+            aspect-ratio: 1;
+            background: white;
+            border: 1px solid #e2e8f0;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+        }
+
+        .grid-cell:hover:not(.claimed):not(.owned) {
+            background: #bee3f8;
+            transform: scale(1.05);
+        }
+
+        .grid-cell.selected {
+            background: #90cdf4;
+            border-color: #4299e1;
+        }
+
+        .grid-cell.claimed {
+            background: #fc8181;
+            border-color: #e53e3e;
+        }
+
+        .grid-cell.owned {
+            background: #68d391;
+            border-color: #38a169;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #5a67d8;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f6;
+            border-top: 3px solid #5a67d8;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message, .success-message {
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 0;
+            display: none;
+        }
+
+        .error-message {
+            background-color: #fed7d7;
+            color: #c53030;
+        }
+
+        .success-message {
+            background-color: #c6f6d5;
+            color: #2f855a;
+        }
+
+        .asset-card {
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .asset-card:hover {
+            border-color: #5a67d8;
+            box-shadow: 0 5px 20px rgba(90, 103, 216, 0.1);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+		.grid-container {
+  margin: 0 auto;
+  max-width: 400px;
+}
+
+.grid-cell[data-row="0"] {
+  border-top: 3px solid #2b6cb0; /* North */
+}
+.grid-cell[data-col="0"] {
+  border-left: 3px solid #2b6cb0; /* West */
+}
+.grid-cell[data-row].owned {
+  border: 2px solid #38a169; /* Green for owned */
+}
+.grid-cell[data-row].claimed {
+  border: 2px solid #e53e3e; /* Red for claimed */
+}
+
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏞️ Fractional Land Ownership</h1>
+            <p class="subtitle">Tokenize with fixed-size fractions & claim specific portions</p>
+        </header>
+
+        <!-- Wallet Connection -->
+        <div class="wallet-section">
+            <h2>🔗 Wallet Connection</h2>
+            <div id="walletStatus" class="status disconnected">Not Connected</div>
+            <button id="connectWallet" onclick="connectWallet()">Connect MetaMask</button>
+            <div id="accountInfo" style="display: none; margin-top: 15px;">
+                <p><strong>Address:</strong> <span id="userAddress"></span></p>
+                <p><strong>Network:</strong> <span id="networkInfo"></span></p>
+            </div>
+            <div class="info-badge" style="margin-top: 15px;">
+                <strong>Fixed Fraction Size:</strong> <span id="fractionSizeDisplay">100 sq meters per token</span>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Mint Land NFT -->
+            <div class="section">
+                <h2>🏠 Mint Land NFT</h2>
+                <div class="form-group">
+                    <label>Land Location:</label>
+                    <input type="text" id="landLocation" placeholder="123 Main Street, City">
+                </div>
+                <div class="form-group">
+                    <label>Area (sq meters):</label>
+                    <input type="number" id="landArea" placeholder="1000">
+                    <small id="estimatedTokens" style="color: #718096;"></small>
+                </div>
+                <div class="form-group">
+                    <label>Land Type:</label>
+                    <select id="landType">
+                        <option value="">Select Type</option>
+                        <option value="residential">Residential</option>
+                        <option value="commercial">Commercial</option>
+                        <option value="agricultural">Agricultural</option>
+                        <option value="industrial">Industrial</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Estimated Value (ETH):</label>
+                    <input type="number" step="0.001" id="landValue" placeholder="10.5">
+                </div>
+                <div class="form-group">
+                    <label>Metadata (facing, amenities):</label>
+                    <textarea id="landMetadata" rows="2" placeholder="e.g., Beach-facing, near shopping"></textarea>
+                </div>
+                <button onclick="mintLandNFT()" class="btn-success">🌱 Mint Land NFT</button>
+                <div id="mintError" class="error-message"></div>
+                <div id="mintSuccess" class="success-message"></div>
+            </div>
+
+            <!-- Fractionalize Land -->
+            <div class="section">
+                <h2>⚡ Fractionalize Land</h2>
+                <div class="form-group">
+                    <label>Select Land NFT:</label>
+                    <select id="tokenIdToFractionalize">
+                        <option value="">Select NFT Token ID</option>
+                    </select>
+                    <button onclick="loadUserNFTs()" class="btn-secondary">🔄 Refresh</button>
+                </div>
+                <div class="form-group">
+                    <label>Fraction Token Name:</label>
+                    <input type="text" id="fractionName" placeholder="Beach Villa Tokens">
+                </div>
+                <div class="form-group">
+                    <label>Fraction Token Symbol:</label>
+                    <input type="text" id="fractionSymbol" placeholder="BVT">
+                </div>
+                <div id="fractionInfo" class="info-badge" style="display: none; width: 100%;"></div>
+                <button onclick="fractionalizeLand()" class="btn-success">⚡ Fractionalize</button>
+                <div id="fractionError" class="error-message"></div>
+                <div id="fractionSuccess" class="success-message"></div>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div id="loadingIndicator" class="loading">
+            <div class="spinner"></div>
+            <p>Processing transaction...</p>
+        </div>
+
+        <!-- User Assets -->
+        <div class="section">
+            <h2>💼 My Assets</h2>
+            <button onclick="loadUserAssets()" class="btn-secondary">🔄 Refresh Assets</button>
+            
+            <h3 style="margin-top: 30px;">🏠 My Land NFTs</h3>
+            <div id="userNFTs"></div>
+
+            <h3 style="margin-top: 30px;">🪙 My Fraction Tokens</h3>
+            <div id="userTokens"></div>
+        </div>
+    </div>
+
+    <!-- Spatial Claim Modal -->
+    <div id="spatialClaimModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeSpatialModal()">&times;</span>
+            <h2>🗺️ Make Spatial Claim</h2>
+            <p>Select grid cells to claim specific portions of the land</p>
+            
+            <div id="gridInfo" style="margin: 20px 0;"></div>
+            
+            <div class="grid-visualizer">
+                <div id="gridContainer" class="grid-container"></div>
+            </div>
+            
+            <div style="margin-top: 20px;">
+                <p><strong>Selected Cells:</strong> <span id="selectedCount">0</span></p>
+                <p><strong>Tokens Required:</strong> <span id="tokensRequired">0</span></p>
+                <button onclick="submitSpatialClaim()" class="btn-success">Claim Selected Cells</button>
+            </div>
+            
+            <div id="claimError" class="error-message"></div>
+            <div id="claimSuccess" class="success-message"></div>
+        </div>
+    </div>
+
+    <script>
+        // ========== CONFIGURATION ==========
+        // UPDATE THESE WITH YOUR DEPLOYED CONTRACT ADDRESSES AND ABIs
+        const CONTRACT_CONFIG = {
+            LAND_NFT_ADDRESS: "0x1625d88Df7Ca70690Bba56d53C0bA8D187423075",
+            FRACTIONALIZER_ADDRESS: "0xf9cC2e45B57e958f85A1C8Bb919d5Ef3148FD2f9",
+            LAND_NFT_ABI: [
+	{
+		"inputs": [],
+		"stateMutability": "nonpayable",
+		"type": "constructor"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "owner",
+				"type": "address"
+			},
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "approved",
+				"type": "address"
+			},
+			{
+				"indexed": true,
+				"internalType": "uint256",
+				"name": "tokenId",
+				"type": "uint256"
+			}
+		],
+		"name": "Approval",
+		"type": "event"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "owner",
+				"type": "address"
+			},
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "operator",
+				"type": "address"
+			},
+			{
+				"indexed": false,
+				"internalType": "bool",
+				"name": "approved",
+				"type": "bool"
+			}
+		],
+		"name": "ApprovalForAll",
+		"type": "event"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "to",
+				"type": "address"
+			},
+			{
+				"internalType": "uint256",
+				"name": "tokenId",
+				"type": "uint256"
+			}
+		],
+		"name": "approve",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "_fromTokenId",
+				"type": "uint256"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "_toTokenId",
+				"type": "uint256"
+			}
+		],
+		"name": "BatchMetadataUpdate",
+		"type": "event"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": true,
+				"internalType": "uint256",
+				"name": "tokenId",
+				"type": "uint256"
+			}
+		],
+		"name": "LandFractionalized",
+		"type": "event"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": true,
+				"internalType": "uint256",
+				"name": "tokenId",
+				"type": "uint256"
+			},
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "owner",
+				"type": "address"
+			},
+			{
+				"indexed": false,
+				"internalType": "string",
+				"name": "location",
+				"type": "string"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "area",
+				"type": "uint256"
+			},
+			{
+				"indexed": false,
+				"internalType": "string",
+				"name": "landType",
+				"type": "string"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "estimatedValue",
+				"type": "uint256"
+			}
+		],
+		"name": "LandMinted",
+		"type": "event"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "_tokenId",
+				"type": "uint256"
+			}
+		],
+		"name": "MetadataUpdate",
+		"type": "event"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "to",
+				"type": "address"
+			},
+			{
+				"internalType": "string",
+				"name": "uri",
+				"type": "string"
+			},
+			{
+				"internalType": "string",
+				"name": "location",
+				"type": "string"
+			},
+			{
+				"internalType": "uint256",
+				"name": "area",
+				"type": "uint256"
+			},
+			{
+				"internalType": "string",
+				"name": "landType",
+				"type": "string"
+			},
+			{
+				"internalType": "uint256",
+				"name": "estimatedValue",
+				"type": "uint256"
+			},
+			{
+				"internalType": "int256[]",
+				"name": "latitudes",
+				"type": "int256[]"
+			},
+			{
+				"internalType": "int256[]",
+				"name": "longitudes",
+				"type": "int256[]"
+			},
+			{
+				"internalType": "string",
+				"name": "metadata",
+				"type": "string"
+			}
+		],
+		"name": "mintLand",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "previousOwner",
+				"type": "address"
+			},
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "newOwner",
+				"type": "address"
+			}
+		],
+		"name": "OwnershipTransferred",
+		"type": "event"
+	},
+	{
+		"inputs": [],
+		"name": "renounceOwnership",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "from",
+				"type": "address"
+			},
+			{
+				"internalType": "address",
+				"name": "to",
+				"type": "address"
+			},
+			{
+				"internalType": "uint256",
+				"name": "tokenId",
+				"type": "uint256"
+			}
+		],
+		"name": "safeTransferFrom",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "from",
+				"type": "address"
+			},
+			{
+				"internalType": "address",
+				"name": "to",
+				"type": "address"
+			},
+			{
+				"internalType": "uint256",
+				"name": "tokenId",
+				"type": "uint256"
+			},
+			{
+				"internalType": "bytes",
+				"name": "data",
+				"type": "bytes"
+			}
+		],
+		"name": "safeTransferFrom",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "operator",
+				"type": "address"
+			},
+			{
+				"internalType": "bool",
+				"name": "approved",
+				"type": "bool"
+			}
+		],
+		"name": "setApprovalForAll",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "tokenId",
+				"type": "uint256"
+			}
+		],
+		"name": "setLandFractionalized",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "from",
+				"type": "address"
+			},
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "to",
+				"type": "address"
+			},
+			{
+				"indexed": true,
+				"internalType": "uint256",
+				"name": "tokenId",
+				"type": "uint256"
+			}
+		],
+		"name": "Transfer",
+		"type": "event"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "from",
+				"type": "address"
+			},
+			{
+				"internalType": "address",
+				"name": "to",
+				"type": "address"
+			},
+			{
+				"internalType": "uint256",
+				"name": "tokenId",
+				"type": "uint256"
+			}
+		],
+		"name": "transferFrom",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "newOwner",
+				"type": "address"
+			}
+		],
+		"name": "transferOwnership",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "owner",
+				"type": "address"
+			}
+		],
+		"name": "balanceOf",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "tokenId",
+				"type": "uint256"
+			}
+		],
+		"name": "exists",
+		"outputs": [
+			{
+				"internalType": "bool",
+				"name": "",
+				"type": "bool"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "tokenId",
+				"type": "uint256"
+			}
+		],
+		"name": "getApproved",
+		"outputs": [
+			{
+				"internalType": "address",
+				"name": "",
+				"type": "address"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "tokenId",
+				"type": "uint256"
+			}
+		],
+		"name": "getLandBoundary",
+		"outputs": [
+			{
+				"internalType": "int256[]",
+				"name": "latitudes",
+				"type": "int256[]"
+			},
+			{
+				"internalType": "int256[]",
+				"name": "longitudes",
+				"type": "int256[]"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "tokenId",
+				"type": "uint256"
+			}
+		],
+		"name": "getLandDetails",
+		"outputs": [
+			{
+				"internalType": "string",
+				"name": "location",
+				"type": "string"
+			},
+			{
+				"internalType": "uint256",
+				"name": "area",
+				"type": "uint256"
+			},
+			{
+				"internalType": "string",
+				"name": "landType",
+				"type": "string"
+			},
+			{
+				"internalType": "uint256",
+				"name": "estimatedValue",
+				"type": "uint256"
+			},
+			{
+				"internalType": "bool",
+				"name": "isActive",
+				"type": "bool"
+			},
+			{
+				"internalType": "string",
+				"name": "metadata",
+				"type": "string"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "owner",
+				"type": "address"
+			},
+			{
+				"internalType": "address",
+				"name": "operator",
+				"type": "address"
+			}
+		],
+		"name": "isApprovedForAll",
+		"outputs": [
+			{
+				"internalType": "bool",
+				"name": "",
+				"type": "bool"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"name": "isLandFractionalized",
+		"outputs": [
+			{
+				"internalType": "bool",
+				"name": "",
+				"type": "bool"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"name": "landDetails",
+		"outputs": [
+			{
+				"internalType": "string",
+				"name": "location",
+				"type": "string"
+			},
+			{
+				"internalType": "uint256",
+				"name": "area",
+				"type": "uint256"
+			},
+			{
+				"internalType": "string",
+				"name": "landType",
+				"type": "string"
+			},
+			{
+				"internalType": "uint256",
+				"name": "estimatedValue",
+				"type": "uint256"
+			},
+			{
+				"internalType": "bool",
+				"name": "isActive",
+				"type": "bool"
+			},
+			{
+				"components": [
+					{
+						"components": [
+							{
+								"internalType": "int256",
+								"name": "latitude",
+								"type": "int256"
+							},
+							{
+								"internalType": "int256",
+								"name": "longitude",
+								"type": "int256"
+							}
+						],
+						"internalType": "struct LandNFT.Coordinates[]",
+						"name": "points",
+						"type": "tuple[]"
+					}
+				],
+				"internalType": "struct LandNFT.Boundary",
+				"name": "boundary",
+				"type": "tuple"
+			},
+			{
+				"internalType": "string",
+				"name": "metadata",
+				"type": "string"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "name",
+		"outputs": [
+			{
+				"internalType": "string",
+				"name": "",
+				"type": "string"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "owner",
+		"outputs": [
+			{
+				"internalType": "address",
+				"name": "",
+				"type": "address"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "tokenId",
+				"type": "uint256"
+			}
+		],
+		"name": "ownerOf",
+		"outputs": [
+			{
+				"internalType": "address",
+				"name": "",
+				"type": "address"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "bytes4",
+				"name": "interfaceId",
+				"type": "bytes4"
+			}
+		],
+		"name": "supportsInterface",
+		"outputs": [
+			{
+				"internalType": "bool",
+				"name": "",
+				"type": "bool"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "symbol",
+		"outputs": [
+			{
+				"internalType": "string",
+				"name": "",
+				"type": "string"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "index",
+				"type": "uint256"
+			}
+		],
+		"name": "tokenByIndex",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "owner",
+				"type": "address"
+			},
+			{
+				"internalType": "uint256",
+				"name": "index",
+				"type": "uint256"
+			}
+		],
+		"name": "tokenOfOwnerByIndex",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "tokenId",
+				"type": "uint256"
+			}
+		],
+		"name": "tokenURI",
+		"outputs": [
+			{
+				"internalType": "string",
+				"name": "",
+				"type": "string"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "totalSupply",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	}
+],
+            FRACTIONALIZER_ABI:[
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "tokenId",
+				"type": "uint256"
+			},
+			{
+				"internalType": "string",
+				"name": "tokenName",
+				"type": "string"
+			},
+			{
+				"internalType": "string",
+				"name": "tokenSymbol",
+				"type": "string"
+			}
+		],
+		"name": "fractionalizeLand",
+		"outputs": [
+			{
+				"internalType": "address",
+				"name": "",
+				"type": "address"
+			}
+		],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "_landNFTContract",
+				"type": "address"
+			},
+			{
+				"internalType": "address",
+				"name": "_factory",
+				"type": "address"
+			}
+		],
+		"stateMutability": "nonpayable",
+		"type": "constructor"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "oldSize",
+				"type": "uint256"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "newSize",
+				"type": "uint256"
+			}
+		],
+		"name": "FractionSizeUpdated",
+		"type": "event"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": true,
+				"internalType": "uint256",
+				"name": "tokenId",
+				"type": "uint256"
+			},
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "redeemer",
+				"type": "address"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "amount",
+				"type": "uint256"
+			}
+		],
+		"name": "FractionsRedeemed",
+		"type": "event"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": true,
+				"internalType": "uint256",
+				"name": "tokenId",
+				"type": "uint256"
+			},
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "owner",
+				"type": "address"
+			},
+			{
+				"indexed": false,
+				"internalType": "address",
+				"name": "fractionTokenContract",
+				"type": "address"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "totalFractions",
+				"type": "uint256"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "fractionSize",
+				"type": "uint256"
+			},
+			{
+				"indexed": false,
+				"internalType": "string",
+				"name": "tokenName",
+				"type": "string"
+			},
+			{
+				"indexed": false,
+				"internalType": "string",
+				"name": "tokenSymbol",
+				"type": "string"
+			}
+		],
+		"name": "LandFractionalized",
+		"type": "event"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "",
+				"type": "address"
+			},
+			{
+				"internalType": "address",
+				"name": "",
+				"type": "address"
+			},
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			},
+			{
+				"internalType": "bytes",
+				"name": "",
+				"type": "bytes"
+			}
+		],
+		"name": "onERC721Received",
+		"outputs": [
+			{
+				"internalType": "bytes4",
+				"name": "",
+				"type": "bytes4"
+			}
+		],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "previousOwner",
+				"type": "address"
+			},
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "newOwner",
+				"type": "address"
+			}
+		],
+		"name": "OwnershipTransferred",
+		"type": "event"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": true,
+				"internalType": "uint256",
+				"name": "tokenId",
+				"type": "uint256"
+			},
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "redeemer",
+				"type": "address"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "startIndex",
+				"type": "uint256"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "endIndex",
+				"type": "uint256"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "areaRedeemed",
+				"type": "uint256"
+			}
+		],
+		"name": "PartialLandRedeemed",
+		"type": "event"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "tokenId",
+				"type": "uint256"
+			}
+		],
+		"name": "redeemFullNFT",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "tokenId",
+				"type": "uint256"
+			},
+			{
+				"internalType": "uint256",
+				"name": "startGridIndex",
+				"type": "uint256"
+			},
+			{
+				"internalType": "uint256",
+				"name": "endGridIndex",
+				"type": "uint256"
+			}
+		],
+		"name": "redeemPartialLand",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "renounceOwnership",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "_newSize",
+				"type": "uint256"
+			}
+		],
+		"name": "setFractionSize",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "newOwner",
+				"type": "address"
+			}
+		],
+		"name": "transferOwnership",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"name": "allFractionalizedTokenIds",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "landArea",
+				"type": "uint256"
+			}
+		],
+		"name": "calculateFractionCount",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "factory",
+		"outputs": [
+			{
+				"internalType": "contract FractionTokenFactory",
+				"name": "",
+				"type": "address"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"name": "fractionalizedLands",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "tokenId",
+				"type": "uint256"
+			},
+			{
+				"internalType": "address",
+				"name": "nftContract",
+				"type": "address"
+			},
+			{
+				"internalType": "address",
+				"name": "fractionTokenContract",
+				"type": "address"
+			},
+			{
+				"internalType": "address",
+				"name": "originalOwner",
+				"type": "address"
+			},
+			{
+				"internalType": "uint256",
+				"name": "totalFractions",
+				"type": "uint256"
+			},
+			{
+				"internalType": "uint256",
+				"name": "fractionSizeInSqMeters",
+				"type": "uint256"
+			},
+			{
+				"internalType": "uint256",
+				"name": "createdAt",
+				"type": "uint256"
+			},
+			{
+				"internalType": "bool",
+				"name": "isActive",
+				"type": "bool"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "fractionSizeInSqMeters",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "getAllFractionalizedTokenIds",
+		"outputs": [
+			{
+				"internalType": "uint256[]",
+				"name": "",
+				"type": "uint256[]"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "tokenId",
+				"type": "uint256"
+			}
+		],
+		"name": "getFractionalizedLand",
+		"outputs": [
+			{
+				"components": [
+					{
+						"internalType": "uint256",
+						"name": "tokenId",
+						"type": "uint256"
+					},
+					{
+						"internalType": "address",
+						"name": "nftContract",
+						"type": "address"
+					},
+					{
+						"internalType": "address",
+						"name": "fractionTokenContract",
+						"type": "address"
+					},
+					{
+						"internalType": "address",
+						"name": "originalOwner",
+						"type": "address"
+					},
+					{
+						"internalType": "uint256",
+						"name": "totalFractions",
+						"type": "uint256"
+					},
+					{
+						"internalType": "uint256",
+						"name": "fractionSizeInSqMeters",
+						"type": "uint256"
+					},
+					{
+						"internalType": "uint256",
+						"name": "createdAt",
+						"type": "uint256"
+					},
+					{
+						"internalType": "bool",
+						"name": "isActive",
+						"type": "bool"
+					}
+				],
+				"internalType": "struct Fractionalizer.FractionalizedLand",
+				"name": "",
+				"type": "tuple"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "tokenContract",
+				"type": "address"
+			},
+			{
+				"internalType": "address",
+				"name": "user",
+				"type": "address"
+			}
+		],
+		"name": "getFractionTokenBalance",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "owner",
+				"type": "address"
+			}
+		],
+		"name": "getOwnerFractionTokens",
+		"outputs": [
+			{
+				"internalType": "address[]",
+				"name": "",
+				"type": "address[]"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "owner",
+				"type": "address"
+			}
+		],
+		"name": "getOwnerTokenIds",
+		"outputs": [
+			{
+				"internalType": "uint256[]",
+				"name": "",
+				"type": "uint256[]"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "landNFTContract",
+		"outputs": [
+			{
+				"internalType": "contract LandNFT",
+				"name": "",
+				"type": "address"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "owner",
+		"outputs": [
+			{
+				"internalType": "address",
+				"name": "",
+				"type": "address"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "",
+				"type": "address"
+			},
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"name": "ownerToFractionTokens",
+		"outputs": [
+			{
+				"internalType": "address",
+				"name": "",
+				"type": "address"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "",
+				"type": "address"
+			},
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"name": "ownerToTokenIds",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	}
+] // Add your Fractionalizer ABI here
+        };
+
+        // Ganache Configuration
+        const GANACHE_NETWORK_ID = 1337; // or 5777 depending on your setup
+        const GANACHE_CHAIN_ID = '0x539'; // 1337 in hexadecimal
+        const GANACHE_RPC_URL = 'http://127.0.0.1:7545'; // Default Ganache RPC URL
+
+        // ========== GLOBAL VARIABLES ==========
+        let web3, userAccount, landNFTContract, fractionalizerContract;
+        let currentFractionSize = 100;
+        let selectedCells = new Set();
+        let currentTokenContract = null;
+
+        // ========== EVENT LISTENERS ==========
+        // Calculate estimated tokens when area changes
+        document.getElementById('landArea')?.addEventListener('input', function(e) {
+            const area = parseInt(e.target.value) || 0;
+            if (area > 0) {
+                const tokens = Math.ceil(area / currentFractionSize);
+                document.getElementById('estimatedTokens').textContent = 
+                    `Will create ${tokens} tokens (${currentFractionSize} sq m each)`;
+            } else {
+                document.getElementById('estimatedTokens').textContent = '';
+            }
+        });
+
+        // Update fraction info when NFT selected
+        document.getElementById('tokenIdToFractionalize')?.addEventListener('change', async function(e) {
+            const tokenId = e.target.value;
+            if (tokenId && landNFTContract) {
+                try {
+                    const details = await landNFTContract.methods.getLandDetails(tokenId).call();
+                    const area = details[1];
+                    const tokens = Math.ceil(area / currentFractionSize);
+                    
+                    document.getElementById('fractionInfo').style.display = 'block';
+                    document.getElementById('fractionInfo').innerHTML = 
+                        `This land (${area} sq m) will be split into <strong>${tokens} tokens</strong> of ${currentFractionSize} sq m each`;
+                } catch (error) {
+                    console.error('Error loading land details:', error);
+                }
+            } else {
+                document.getElementById('fractionInfo').style.display = 'none';
+            }
+        });
+
+        // ========== NETWORK FUNCTIONS ==========
+        async function switchToGanache() {
+            try {
+                // Try to switch to Ganache network
+                await window.ethereum.request({
+                    method: 'wallet_switchEthereumChain',
+                    params: [{ chainId: GANACHE_CHAIN_ID }],
+                });
+                return true;
+            } catch (switchError) {
+                // If network doesn't exist, try to add it
+                if (switchError.code === 4902) {
+                    try {
+                        await window.ethereum.request({
+                            method: 'wallet_addEthereumChain',
+                            params: [{
+                                chainId: GANACHE_CHAIN_ID,
+                                chainName: 'Ganache Local',
+                                nativeCurrency: {
+                                    name: 'ETH',
+                                    symbol: 'ETH',
+                                    decimals: 18
+                                },
+                                rpcUrls: [GANACHE_RPC_URL],
+                                blockExplorerUrls: null
+                            }]
+                        });
+                        return true;
+                    } catch (addError) {
+                        console.error('Error adding network:', addError);
+                        return false;
+                    }
+                }
+                console.error('Error switching network:', switchError);
+                return false;
+            }
+        }
+
+        async function connectWallet() {
+            try {
+                if (typeof window.ethereum === 'undefined') {
+                    showError('mintError', 'MetaMask not installed! Please install MetaMask extension.');
+                    return;
+                }
+
+                web3 = new Web3(window.ethereum);
+                const networkId = await web3.eth.net.getId();
+                
+                // Check if connected to Ganache
+                if (networkId !== GANACHE_NETWORK_ID && networkId !== 5777) {
+                    showError('mintError', `Wrong network! Currently on: ${getNetworkName(networkId)}. Attempting to switch to Ganache...`);
+                    
+                    // Attempt to switch automatically
+                    const switched = await switchToGanache();
+                    if (!switched) {
+                        showError('mintError', 'Please manually switch to Ganache network in MetaMask. Network: "Ganache Local" (localhost:7545)');
+                        return;
+                    }
+                    // Reload after successful switch
+                    location.reload();
+                    return;
+                }
+
+                // Request account access
+                const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+                userAccount = accounts[0];
+
+                // Update UI
+                document.getElementById('walletStatus').textContent = 'Connected to Ganache';
+                document.getElementById('walletStatus').className = 'status connected';
+                document.getElementById('userAddress').textContent = userAccount;
+                document.getElementById('accountInfo').style.display = 'block';
+                document.getElementById('networkInfo').textContent = getNetworkName(networkId);
+
+                // Initialize contracts
+                initializeContracts();
+                await loadFractionSize();
+                loadUserAssets();
+                showSuccess('mintSuccess', 'Successfully connected to Ganache!');
+            } catch (error) {
+                console.error('Connection error:', error);
+                showError('mintError', 'Failed to connect: ' + error.message);
+            }
+        }
+
+        function initializeContracts() {
+            if (!CONTRACT_CONFIG.LAND_NFT_ABI.length || !CONTRACT_CONFIG.FRACTIONALIZER_ABI.length) {
+                console.warn('Contract ABIs not configured. Please update CONTRACT_CONFIG.');
+            }
+            landNFTContract = new web3.eth.Contract(CONTRACT_CONFIG.LAND_NFT_ABI, CONTRACT_CONFIG.LAND_NFT_ADDRESS);
+            fractionalizerContract = new web3.eth.Contract(CONTRACT_CONFIG.FRACTIONALIZER_ABI, CONTRACT_CONFIG.FRACTIONALIZER_ADDRESS);
+        }
+
+        async function loadFractionSize() {
+            try {
+                currentFractionSize = await fractionalizerContract.methods.fractionSizeInSqMeters().call();
+                document.getElementById('fractionSizeDisplay').textContent = 
+                    `${currentFractionSize} sq meters per token`;
+            } catch (error) {
+                console.error('Error loading fraction size:', error);
+            }
+        }
+
+        // ========== LAND NFT FUNCTIONS ==========
+        async function mintLandNFT() {
+            try {
+                if (!userAccount) {
+                    showError('mintError', 'Please connect your wallet first');
+                    return;
+                }
+
+                const location = document.getElementById('landLocation').value.trim();
+                const area = document.getElementById('landArea').value;
+                const landType = document.getElementById('landType').value;
+                const landValue = document.getElementById('landValue').value;
+                const metadata = document.getElementById('landMetadata').value.trim();
+
+                if (!location || !area || !landType || !landValue) {
+                    showError('mintError', 'Please fill in all required fields');
+                    return;
+                }
+
+                showLoading(true);
+                clearMessages();
+
+                const valueInWei = web3.utils.toWei(landValue.toString(), 'ether');
+                const uri = `https://example.com/metadata/${Date.now()}`;
+                
+                // Simple boundary (4 corners) - in production, use actual GPS coordinates
+                const latitudes = [12000000, 12000000, 12001000, 12001000];
+                const longitudes = [80000000, 80001000, 80001000, 80000000];
+                
+                const result = await landNFTContract.methods.mintLand(
+                    userAccount, uri, location, area, landType, valueInWei,
+                    latitudes, longitudes, metadata
+                ).send({ from: userAccount, gas: 800000 });
+
+                showLoading(false);
+                showSuccess('mintSuccess', `Land NFT minted successfully! Token ID: ${result.events.LandMinted.returnValues.tokenId}`);
+                
+                clearForm(['landLocation', 'landArea', 'landType', 'landValue', 'landMetadata']);
+                setTimeout(() => loadUserAssets(), 2000);
+            } catch (error) {
+                console.error('Mint error:', error);
+                showLoading(false);
+                showError('mintError', 'Minting failed: ' + error.message);
+            }
+        }
+
+        async function loadUserNFTs() {
+            try {
+                if (!userAccount || !landNFTContract) return;
+
+                const balance = await landNFTContract.methods.balanceOf(userAccount).call();
+                const dropdown = document.getElementById('tokenIdToFractionalize');
+                dropdown.innerHTML = '<option value="">Select NFT Token ID</option>';
+                
+                for (let i = 0; i < balance; i++) {
+                    const tokenId = await landNFTContract.methods.tokenOfOwnerByIndex(userAccount, i).call();
+                    const details = await landNFTContract.methods.getLandDetails(tokenId).call();
+                    
+                    const option = document.createElement('option');
+                    option.value = tokenId;
+                    option.textContent = `Token #${tokenId} - ${details[0]} (${details[1]} sq m)`;
+                    dropdown.appendChild(option);
+                }
+            } catch (error) {
+                console.error('Error loading NFTs:', error);
+            }
+        }
+
+        // ========== FRACTIONALIZATION FUNCTIONS ==========
+        async function fractionalizeLand() {
+            try {
+                if (!userAccount) {
+                    showError('fractionError', 'Please connect your wallet first');
+                    return;
+                }
+
+                const tokenId = document.getElementById('tokenIdToFractionalize').value;
+                const name = document.getElementById('fractionName').value.trim();
+                const symbol = document.getElementById('fractionSymbol').value.trim().toUpperCase();
+
+                if (!tokenId || !name || !symbol) {
+                    showError('fractionError', 'Please fill in all fields');
+                    return;
+                }
+
+                showLoading(true);
+                clearMessages();
+
+                // First approve the fractionalizer contract
+                await landNFTContract.methods.approve(CONTRACT_CONFIG.FRACTIONALIZER_ADDRESS, tokenId)
+                    .send({ from: userAccount });
+
+                // Then fractionalize
+                const result = await fractionalizerContract.methods.fractionalizeLand(tokenId, name, symbol)
+                    .send({ from: userAccount });
+
+                // Get the new token address from the event
+                const newContractAddress = result.events.LandFractionalized.returnValues.fractionTokenContract;
+
+                showLoading(false);
+                // Show the new token address in the success message
+                showSuccess('fractionSuccess', `Land fractionalized successfully! Token Address: ${newContractAddress}`);
+                
+                // Log it to the console so you can copy it
+                console.log("New Fraction Token Contract Address:", newContractAddress);
+ 
+                clearForm(['fractionName', 'fractionSymbol']);
+                document.getElementById('tokenIdToFractionalize').value = '';
+                setTimeout(() => loadUserAssets(), 2000);
+
+            } catch (error) {
+                console.error('Fractionalization error:', error);
+                showLoading(false);
+                showError('fractionError', 'Fractionalization failed: ' + error.message);
+            }
+        }
+        // ========== ASSET LOADING FUNCTIONS ==========
+        async function loadUserAssets() {
+            if (!userAccount || !landNFTContract) return;
+            
+            await Promise.all([
+                loadUserLandNFTs(),
+                loadUserFractionTokens()
+            ]);
+            loadUserNFTs();
+        }
+
+        async function loadUserLandNFTs() {
+            try {
+                const container = document.getElementById('userNFTs');
+                container.innerHTML = '<p>Loading...</p>';
+
+                const balance = await landNFTContract.methods.balanceOf(userAccount).call();
+                
+                if (balance == 0) {
+                    container.innerHTML = '<p>No Land NFTs found.</p>';
+                    return;
+                }
+
+                let html = '';
+                for (let i = 0; i < balance; i++) {
+                    const tokenId = await landNFTContract.methods.tokenOfOwnerByIndex(userAccount, i).call();
+                    const details = await landNFTContract.methods.getLandDetails(tokenId).call();
+                    
+                    html += `
+                        <div class="asset-card">
+                            <h3>🏠 Land NFT #${tokenId}</h3>
+                            <p><strong>Location:</strong> ${details[0]}</p>
+                            <p><strong>Area:</strong> ${details[1]} sq meters</p>
+                            <p><strong>Type:</strong> ${details[2]}</p>
+                            <p><strong>Value:</strong> ${web3.utils.fromWei(details[3], 'ether')} ETH</p>
+                            <p><strong>Metadata:</strong> ${details[5]}</p>
+                        </div>
+                    `;
+                }
+                container.innerHTML = html;
+            } catch (error) {
+                console.error('Error loading NFTs:', error);
+                document.getElementById('userNFTs').innerHTML = '<p>Error loading NFTs</p>';
+            }
+        }
+
+        async function loadUserFractionTokens() {
+            try {
+                const container = document.getElementById('userTokens');
+                container.innerHTML = '<p>Loading...</p>';
+
+                // 1. Get ALL fractionalized NFT token IDs from the whole platform
+                const allTokenIds = await fractionalizerContract.methods.getAllFractionalizedTokenIds().call();
+                
+                if (allTokenIds.length === 0) {
+                    container.innerHTML = '<p>No fraction tokens found on the platform.</p>';
+                    return;
+                }
+
+                let html = '';
+                let foundTokens = 0;
+
+                // 2. Loop through every single token ID that exists
+                for (let tokenId of allTokenIds) {
+                    
+                    // 3. Get the struct for that land to find its token address
+                    const land = await fractionalizerContract.methods.getFractionalizedLand(tokenId).call();
+                    const tokenAddr = land.fractionTokenContract;
+
+                    // 4. Create a contract instance for that specific FractionToken
+                    // THIS ABI IS 100% CORRECT
+                    const FRACTION_TOKEN_ABI = [
+  {
+    "inputs": [],
+    "name": "name",
+    "outputs": [{ "internalType": "string", "name": "", "type": "string" }],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "symbol",
+    "outputs": [{ "internalType": "string", "name": "", "type": "string" }],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [{ "internalType": "address", "name": "account", "type": "address" }],
+    "name": "balanceOf",
+    "outputs": [{ "internalType": "uint256", "name": "", "type": "uint256" }],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "totalSupply",
+    "outputs": [{ "internalType": "uint256", "name": "", "type": "uint256" }],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "decimals",
+    "outputs": [{ "internalType": "uint8", "name": "", "type": "uint8" }],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "getLandInfo",
+    "outputs": [
+      {
+        "components": [
+          { "internalType": "string", "name": "location", "type": "string" },
+          { "internalType": "uint256", "name": "totalArea", "type": "uint256" },
+          { "internalType": "string", "name": "landType", "type": "string" },
+          { "internalType": "uint256", "name": "estimatedValue", "type": "uint256" },
+          { "internalType": "uint256", "name": "createdAt", "type": "uint256" }
+        ],
+        "internalType": "struct FractionToken.TokenInfo",
+        "name": "",
+        "type": "tuple"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "totalGridCells",
+    "outputs": [{ "internalType": "uint256", "name": "", "type": "uint256" }],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "getGridDimensions",
+    "outputs": [
+      { "internalType": "uint256", "name": "rows", "type": "uint256" },
+      { "internalType": "uint256", "name": "cols", "type": "uint256" }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [{ "internalType": "uint256", "name": "cellIndex", "type": "uint256" }],
+    "name": "getGridCellOwner",
+    "outputs": [{ "internalType": "address", "name": "", "type": "address" }],
+    "stateMutability": "view",
+    "type": "function"
+  }
+];
+;
+const tokenContract = new web3.eth.Contract(FRACTION_TOKEN_ABI, tokenAddr);
+
+                    // 5. Check YOUR WALLET's (userAccount) balance for that token
+                    const balance = await tokenContract.methods.balanceOf(userAccount).call();
+                    
+                    // 6. If your balance is greater than 0, you own it! Show it on the page.
+                    if (balance > 0) {
+                        foundTokens++;
+                        const [name, symbol, totalSupply, decimals, landInfo] = await Promise.all([
+                            tokenContract.methods.name().call(),
+                            tokenContract.methods.symbol().call(),
+                            tokenContract.methods.totalSupply().call(),
+                            tokenContract.methods.decimals().call(),
+                            tokenContract.methods.getLandInfo().call()
+                        ]);
+
+                        const balanceFormatted = (balance / Math.pow(10, decimals)).toFixed(2);
+                        const totalFormatted = (totalSupply / Math.pow(10, decimals)).toFixed(0);
+                        const ownership = ((balance / totalSupply) * 100).toFixed(2);
+
+                        html += `
+                            <div class="asset-card">
+                                <h3>🪙 ${name} (${symbol}) - (From NFT #${tokenId})</h3>
+                                <p><strong>Your Balance:</strong> ${balanceFormatted} tokens</p>
+                                <p><strong>Total Supply:</strong> ${totalFormatted} tokens</p>
+                                <p><strong>Ownership:</strong> ${ownership}%</p>
+                                <p><strong>Location:</strong> ${landInfo.location}</p>
+                                <p><strong>Area:</strong> ${landInfo.totalArea} sq meters</p>
+                                <button onclick="openSpatialModal('${tokenAddr}')" class="btn-success">🗺️ Make Spatial Claim</button>
+                            </div>
+                        `;
+                    }
+                }
+
+                if (foundTokens === 0) {
+                    container.innerHTML = '<p>You do not own any fraction tokens yet.</p>';
+                } else {
+                    container.innerHTML = html;
+                }
+
+            } catch (error) {
+                console.error('Error loading tokens:', error); // This is where your error was coming from
+                document.getElementById('userTokens').innerHTML = '<p>Error loading tokens. Check console.</p>';
+            }
+        }
+
+        // ========== SPATIAL CLAIM FUNCTIONS ==========
+        async function openSpatialModal(tokenAddress) {
+            const SPATIAL_TOKEN_ABI = [
+  {
+    "inputs": [],
+    "name": "totalGridCells",
+    "outputs": [{ "internalType": "uint256", "name": "", "type": "uint256" }],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "getGridDimensions",
+    "outputs": [
+      { "internalType": "uint256", "name": "rows", "type": "uint256" },
+      { "internalType": "uint256", "name": "cols", "type": "uint256" }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [{ "internalType": "uint256", "name": "cellIndex", "type": "uint256" }],
+    "name": "getGridCellOwner",
+    "outputs": [{ "internalType": "address", "name": "", "type": "address" }],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      { "internalType": "uint256", "name": "startIndex", "type": "uint256" },
+      { "internalType": "uint256", "name": "endIndex", "type": "uint256" }
+    ],
+    "name": "makeSpatialClaim",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "fractionSizeInSqMeters",
+    "outputs": [{ "internalType": "uint256", "name": "", "type": "uint256" }],
+    "stateMutability": "view",
+    "type": "function"
+  }
+];
+currentTokenContract = new web3.eth.Contract(SPATIAL_TOKEN_ABI, tokenAddress);
+
+
+            const [totalCells, dims, fractionSize] = await Promise.all([
+                currentTokenContract.methods.totalGridCells().call(),
+                currentTokenContract.methods.getGridDimensions().call(),
+                currentTokenContract.methods.fractionSizeInSqMeters().call()
+            ]);
+
+            document.getElementById('gridInfo').innerHTML = 
+                `<p>Total Grid Cells: ${totalCells} | Each cell: ${fractionSize} sq meters</p>`;
+
+            renderGrid(parseInt(dims.rows), parseInt(dims.cols), parseInt(totalCells));
+            document.getElementById('spatialClaimModal').style.display = 'block';
+        }
+
+        // ✅ Smart rectangular grid renderer (mathematically perfect)
+// ✅ Smart rectangular grid renderer (mathematically perfect)
+// ✅ Smart rectangular grid renderer + small direction arrows (N, E, S, W)
+// ✅ Global variable for selected cells
+
+  // Prevent selecting already claimed or owned cells
+
+// ✅ Smart rectangular grid renderer + NESW compass
+async function renderGrid(rows, cols, totalCells) {
+  const container = document.getElementById('gridContainer');
+  container.innerHTML = '';
+  if (!window.selectedCells) window.selectedCells = new Set();
+  selectedCells.clear();
+
+  // --- Step 1: Compute best rectangle (balanced grid) ---
+  function computeGridDimensions(N) {
+    if (N <= 0) return { rows: 0, cols: 0 };
+    if (N === 1) return { rows: 1, cols: 1 };
+    let best = { rows: 1, cols: N, score: Infinity };
+    const sqrt = Math.sqrt(N);
+    for (let r = 1; r <= Math.ceil(sqrt * 2); r++) {
+      const c = Math.ceil(N / r);
+      const area = r * c;
+      const extra = area - N;
+      const aspect = c / r;
+      const aspectDiff = Math.abs(aspect - 1.2); // target ~1.2
+      const score = aspectDiff + extra / area;
+      if (score < best.score) best = { rows: r, cols: c, score };
+    }
+    return { rows: best.rows, cols: best.cols };
+  }
+
+  const dims = computeGridDimensions(totalCells);
+  rows = dims.rows;
+  cols = dims.cols;
+
+  // --- Step 2: Style grid ---
+  const cellSize = 80;
+  container.style.display = 'grid';
+  container.style.gridTemplateColumns = `repeat(${cols}, ${cellSize}px)`;
+  container.style.gridTemplateRows = `repeat(${rows}, ${cellSize}px)`;
+  container.style.gridGap = '4px';
+  container.style.justifyContent = 'center';
+  container.style.margin = 'auto';
+  container.style.width = `${cols * (cellSize + 4)}px`;
+  container.style.height = `${rows * (cellSize + 4)}px`;
+  container.style.position = 'relative';
+
+  // --- Step 3: Create compass (N,E,S,W) inside container ---
+  container.insertAdjacentHTML('beforebegin', `
+    <div id="gridCompass" style="position:relative; display:inline-block; text-align:center;">
+      <div style="position:absolute; top:-22px; left:50%; transform:translateX(-50%); font-size:13px; font-weight:600; color:#2b6cb0;">↑ N</div>
+      <div style="position:absolute; bottom:-22px; left:50%; transform:translateX(-50%); font-size:13px; font-weight:600; color:#2b6cb0;">↓ S</div>
+      <div style="position:absolute; top:50%; left:-25px; transform:translateY(-50%); font-size:13px; font-weight:600; color:#2b6cb0;">← W</div>
+      <div style="position:absolute; top:50%; right:-25px; transform:translateY(-50%); font-size:13px; font-weight:600; color:#2b6cb0;">E →</div>
+    </div>
+  `);
+
+  console.log(`🧱 Grid optimized: ${rows} rows × ${cols} cols for ${totalCells} cells`);
+
+  // --- Step 4: Render cells ---
+  for (let i = 0; i < totalCells; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'grid-cell';
+    cell.dataset.index = i;
+    cell.textContent = i + 1;
+    cell.style.display = 'flex';
+    cell.style.alignItems = 'center';
+    cell.style.justifyContent = 'center';
+    cell.style.border = '1px solid #e2e8f0';
+    cell.style.background = 'white';
+    cell.style.cursor = 'pointer';
+    cell.style.transition = 'all 0.15s ease';
+
+    try {
+      const owner = await currentTokenContract.methods.getGridCellOwner(i).call();
+      if (owner !== '0x0000000000000000000000000000000000000000') {
+        if (owner.toLowerCase() === userAccount.toLowerCase()) {
+          cell.style.background = '#68d391';
+          cell.title = 'You own this cell';
+        } else {
+          cell.style.background = '#fc8181';
+          cell.title = 'Owned by another user';
+        }
+      }
+    } catch (error) {
+      console.error('Error checking cell owner:', error);
+    }
+
+    // Inline click handler — no external function
+    cell.addEventListener('click', () => {
+      if (cell.style.background === '#68d391' || cell.style.background === '#fc8181') return;
+      if (selectedCells.has(i)) {
+        selectedCells.delete(i);
+        cell.style.background = 'white';
+        cell.style.border = '1px solid #e2e8f0';
+      } else {
+        selectedCells.add(i);
+        cell.style.background = '#90cdf4';
+        cell.style.border = '2px solid #3182ce';
+      }
+      document.getElementById('selectedCount').textContent = selectedCells.size;
+      document.getElementById('tokensRequired').textContent = selectedCells.size;
+    });
+
+    container.appendChild(cell);
+  }
+
+  // --- Step 5: Update info ---
+  document.getElementById('selectedCount').textContent = selectedCells.size;
+  document.getElementById('tokensRequired').textContent = selectedCells.size;
+}
+
+
+
+        async function submitSpatialClaim() {
+            try {
+                if (selectedCells.size === 0) {
+                    showError('claimError', 'Please select at least one grid cell');
+                    return;
+                }
+
+                const indices = Array.from(selectedCells).sort((a, b) => a - b);
+                const startIndex = indices[0];
+                const endIndex = indices[indices.length - 1];
+
+                // Verify selection is contiguous
+                for (let i = startIndex; i <= endIndex; i++) {
+                    if (!selectedCells.has(i)) {
+                        showError('claimError', 'Please select contiguous cells');
+                        return;
+                    }
+                }
+
+                clearMessages();
+                showLoading(true);
+
+                await currentTokenContract.methods.makeSpatialClaim(startIndex, endIndex)
+                    .send({ from: userAccount, gas: 500000 });
+
+                showLoading(false);
+                showSuccess('claimSuccess', `Successfully claimed cells ${startIndex} to ${endIndex}!`);
+                
+                setTimeout(() => {
+                    closeSpatialModal();
+                    loadUserAssets();
+                }, 2000);
+            } catch (error) {
+                console.error('Claim error:', error);
+                showLoading(false);
+                showError('claimError', 'Claim failed: ' + error.message);
+            }
+        }
+
+        function closeSpatialModal() {
+            document.getElementById('spatialClaimModal').style.display = 'none';
+            selectedCells.clear();
+            currentTokenContract = null;
+        }
+
+        // ========== UTILITY FUNCTIONS ==========
+        function showLoading(show) {
+            document.getElementById('loadingIndicator').classList.toggle('show', show);
+        }
+
+        function showError(elementId, message) {
+            const el = document.getElementById(elementId);
+            el.textContent = message;
+            el.style.display = 'block';
+            setTimeout(() => el.style.display = 'none', 10000);
+        }
+
+        function showSuccess(elementId, message) {
+            const el = document.getElementById(elementId);
+            el.textContent = message;
+            el.style.display = 'block';
+            setTimeout(() => el.style.display = 'none', 10000);
+        }
+
+        function clearMessages() {
+            document.querySelectorAll('.error-message, .success-message').forEach(el => {
+                el.style.display = 'none';
+            });
+        }
+
+        function clearForm(ids) {
+            ids.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+        }
+
+        function getNetworkName(networkId) {
+            const networks = {
+                1: 'Ethereum Mainnet',
+                5: 'Goerli Testnet',
+                1337: 'Ganache (Local)',
+                5777: 'Ganache (Local)'
+            };
+            return networks[networkId] || `Unknown Network (${networkId})`;
+        }
+
+        // ========== AUTO-CONNECT ON LOAD ==========
+        window.addEventListener('load', async () => {
+            if (typeof window.ethereum !== 'undefined') {
+                web3 = new Web3(window.ethereum);
+                const accounts = await window.ethereum.request({method: 'eth_accounts'});
+                
+                if (accounts.length > 0) {
+                    const networkId = await web3.eth.net.getId();
+                    
+                    // Check if on Ganache
+                    if (networkId === GANACHE_NETWORK_ID || networkId === 5777) {
+                        userAccount = accounts[0];
+                        document.getElementById('walletStatus').textContent = 'Connected to Ganache';
+                        document.getElementById('walletStatus').className = 'status connected';
+                        document.getElementById('userAddress').textContent = userAccount;
+                        document.getElementById('accountInfo').style.display = 'block';
+                        document.getElementById('networkInfo').textContent = getNetworkName(networkId);
+                        
+                        initializeContracts();
+                        await loadFractionSize();
+                        loadUserAssets();
+                    } else {
+                        document.getElementById('walletStatus').textContent = 'Wrong Network - Please switch to Ganache';
+                        document.getElementById('walletStatus').className = 'status disconnected';
+                    }
+                }
+            }
+        });
+
+        // ========== LISTEN FOR ACCOUNT/NETWORK CHANGES ==========
+        if (typeof window.ethereum !== 'undefined') {
+            window.ethereum.on('accountsChanged', (accounts) => {
+                if (accounts.length === 0) {
+                    userAccount = null;
+                    document.getElementById('walletStatus').textContent = 'Not Connected';
+                    document.getElementById('walletStatus').className = 'status disconnected';
+                    document.getElementById('accountInfo').style.display = 'none';
+                } else {
+                    location.reload();
+                }
+            });
+
+            window.ethereum.on('chainChanged', () => location.reload());
+        }
+    </script>
+</body>
+</html>
